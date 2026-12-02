@@ -799,7 +799,10 @@ void main() {
       await gesture.up();
       await tester.pumpAndSettle();
       expect(env.getSheetTop(), 300);
-      expect(env.scrollController.offset, 0);
+      // The rubber band spring that BouncingScrollPhysics uses for a
+      // stationary release since Flutter 3.50 can settle a rounding error
+      // away from the edge.
+      expect(env.scrollController.offset, moreOrLessEquals(0));
     });
 
     testWidgets('when true: ClampingSheetPhysics with ClampingScrollPhsics', (
