@@ -1994,6 +1994,115 @@ void main() {
     );
   });
 
+  group('PagedSheet default transition background', () {
+    ({
+      Widget testWidget,
+      ValueGetter<NavigatorState> getNavigator,
+    })
+    boilerplate({RouteTransitionsBuilder? transitionsBuilder}) {
+      final navigatorKey = GlobalKey<NavigatorState>();
+      final testWidget = PagedSheetRouteTheme(
+        data: PagedSheetRouteThemeData(transitionsBuilder: transitionsBuilder),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: SheetViewport(
+            child: PagedSheet(
+              navigator: Navigator(
+                key: navigatorKey,
+                onGenerateRoute: (_) {
+                  return PagedSheetRoute(
+                    builder: (_) => _TestPage(key: Key('a'), height: 300),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+
+      return (
+        testWidget: testWidget,
+        getNavigator: () => navigatorKey.currentState!,
+      );
+    }
+
+    List<Color> backgroundColorsOf(WidgetTester tester, String pageId) {
+      return tester
+          .widgetList<ColoredBox>(
+            find.ancestor(
+              of: find.byId(pageId),
+              matching: find.byType(ColoredBox),
+            ),
+          )
+          .map((box) => box.color)
+          .toList();
+    }
+
+    testWidgets(
+      'Android transition does not fade through the surface color',
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+      (tester) async {
+        final env = boilerplate();
+        await tester.pumpWidget(env.testWidget);
+
+        env.getNavigator().push(
+          PagedSheetRoute<void>(
+            transitionDuration: Duration(milliseconds: 300),
+            builder: (_) => _TestPage(key: Key('b'), height: 500),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: 150));
+        expect(backgroundColorsOf(tester, 'a'), isNotEmpty);
+        expect(
+          backgroundColorsOf(tester, 'a'),
+          everyElement(Colors.transparent),
+        );
+
+        await tester.pumpAndSettle();
+        env.getNavigator().pop();
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: 150));
+        expect(backgroundColorsOf(tester, 'b'), isNotEmpty);
+        expect(
+          backgroundColorsOf(tester, 'b'),
+          everyElement(Colors.transparent),
+        );
+      },
+    );
+
+    testWidgets(
+      'Custom transitionsBuilder still controls the background color',
+      variant: TargetPlatformVariant.only(TargetPlatform.android),
+      (tester) async {
+        final env = boilerplate(
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            return const FadeForwardsPageTransitionsBuilder(
+              backgroundColor: Colors.red,
+            ).buildTransitions(
+              ModalRoute.of(context)! as PageRoute<dynamic>,
+              context,
+              animation,
+              secondaryAnimation,
+              child,
+            );
+          },
+        );
+        await tester.pumpWidget(env.testWidget);
+
+        env.getNavigator().push(
+          PagedSheetRoute<void>(
+            transitionDuration: Duration(milliseconds: 300),
+            builder: (_) => _TestPage(key: Key('b'), height: 500),
+          ),
+        );
+        await tester.pump();
+        await tester.pump(Duration(milliseconds: 150));
+        expect(backgroundColorsOf(tester, 'a'), contains(Colors.red));
+      },
+    );
+  });
+
   group('Regression test', () {
     // https://github.com/fujidaiti/smooth_sheets/issues/309
     testWidgets(
@@ -2130,6 +2239,65 @@ void main() {
         await tester.drag(find.byKey(bottomBarKey), const Offset(0, 50));
         await tester.pumpAndSettle();
         expect(controller.value, lessThan(initialOffsetBeforeBottomDrag));
+      },
+    );
+
+    // https://github.com/fujidaiti/smooth_sheets/issues/665
+    testWidgets(
+      'Sheet offset lags behind the sheet height for one frame '
+      'when iOS swipe back gesture starts',
+      (tester) async {
+        final navigatorKey = GlobalKey<NavigatorState>();
+        const sheetKey = Key('sheet');
+
+        await tester.pumpWidget(
+          Theme(
+            data: ThemeData(platform: TargetPlatform.iOS),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: SheetViewport(
+                child: PagedSheet(
+                  key: sheetKey,
+                  navigator: Navigator(
+                    key: navigatorKey,
+                    onGenerateRoute: (_) {
+                      return PagedSheetRoute(
+                        builder: (_) => _TestPage(key: Key('a'), height: 300),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        navigatorKey.currentState!.push(
+          PagedSheetRoute<void>(
+            builder: (_) => _TestPage(key: Key('b'), height: 500),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.getRect(find.byKey(sheetKey)).bottom,
+          testScreenSize.height,
+        );
+
+        // Move the finger by a large distance on each frame, as in a fast
+        // swipe, so that the first frame of the transition already makes
+        // noticeable progress. If the offset and the height are in sync,
+        // the bottom of the sheet stays at the bottom of the screen.
+        final sheetBottomHistory = <double>[];
+        final gesture = await tester.startGesture(
+          Offset(5, testScreenSize.height - 250),
+        );
+        for (var i = 0; i < 4; i++) {
+          await gesture.moveBy(const Offset(40, 0));
+          await tester.pump();
+          sheetBottomHistory.add(tester.getRect(find.byKey(sheetKey)).bottom);
+        }
+        expect(navigatorKey.currentState!.userGestureInProgress, isTrue);
+        expect(sheetBottomHistory, everyElement(testScreenSize.height));
       },
     );
   });

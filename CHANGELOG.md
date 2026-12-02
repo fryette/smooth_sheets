@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.4.0 - 2026-11-23
+- feat: Add onDismiss callback to SheetKeyboardDismissible ([#663](https://github.com/fujidaiti/smooth_sheets/pull/663)) - [8eb87ef](https://github.com/fujidaiti/smooth_sheets/commit/8eb87efbadf5a5b9c6ae61b6e3c8fafc5500afad)
+- fix: Sheet offset lags behind its height for one frame when the iOS swipe back gesture starts ([#666](https://github.com/fujidaiti/smooth_sheets/pull/666)) - [6115af7](https://github.com/fujidaiti/smooth_sheets/commit/6115af7d26709b8e3d2f1d95c91c3f3bc412600d)
+- fix: Modal sheet is not dismissed by a slow swipe past the dismissal offset ([#658](https://github.com/fujidaiti/smooth_sheets/pull/658)) - [3a983b7](https://github.com/fujidaiti/smooth_sheets/commit/3a983b70563a2a162a9e206b2109098ec579cb28)
+- fix: SheetController.value throws before the sheet is laid out ([#657](https://github.com/fujidaiti/smooth_sheets/pull/657)) - [7173cad](https://github.com/fujidaiti/smooth_sheets/commit/7173cad80612f7b25f8761349d3a1bd5704a2781)
+- fix: PagedSheet's default Android transition fades through the surface color ([#653](https://github.com/fujidaiti/smooth_sheets/pull/653)) - [abdaa42](https://github.com/fujidaiti/smooth_sheets/commit/abdaa428a14339b419be0072ff985954f07f1783)
+
+
+See [the release note](https://github.com/fujidaiti/smooth_sheets/releases/tag/v1.4.0) for more details.
+
+## 1.3.2 - 2026-11-16
+- fix: SheetDraggable ignores the gesture settings of the MediaQuery ([#644](https://github.com/fujidaiti/smooth_sheets/pull/644)) - [5a8f742](https://github.com/fujidaiti/smooth_sheets/commit/5a8f742b9849bc6cb8b98844a71a1ec0465a71e7)
+- fix: Sheet drag is lost when a non-primary scroll position relays out ([#642](https://github.com/fujidaiti/smooth_sheets/pull/642)) - [00ea771](https://github.com/fujidaiti/smooth_sheets/commit/00ea7716a8bdf1e21e24f1a0d3f986da59081d59)
+
+
+See [the release note](https://github.com/fujidaiti/smooth_sheets/releases/tag/v1.3.2) for more details.
+
+## 1.3.1 - 2026-11-09
+- fix: Margin of error for scroll-top detection in scrollSyncMode: .onlyFromTop is too narrow ([#641](https://github.com/fujidaiti/smooth_sheets/pull/641)) - [e9e3e2b](https://github.com/fujidaiti/smooth_sheets/commit/e9e3e2b0109661c850ed9af8825606ccb8da5882)
+- fix: Crash when running on a platform not defined in TargetPlatform ([#639](https://github.com/fujidaiti/smooth_sheets/pull/639)) - [b0432a6](https://github.com/fujidaiti/smooth_sheets/commit/b0432a665592fac30dd3ec2803b49670dbb26e95)
+- fix: Sheet does not snap when released with a retained scroll offset ([#640](https://github.com/fujidaiti/smooth_sheets/pull/640)) - [84c7383](https://github.com/fujidaiti/smooth_sheets/commit/84c7383b802897422c7c4e8b788ece7a8bf91f69)
+
+
+See [the release note](https://github.com/fujidaiti/smooth_sheets/releases/tag/v1.3.1) for more details.
+
 ## 1.3.0 - 2026-10-06
 - Migrate to material_ui ([#618](https://github.com/fujidaiti/smooth_sheets/pull/618)) - [e07447c](https://github.com/fujidaiti/smooth_sheets/commit/e07447c74a5528639b38b2e06db2ab30d34bf3ef)
 
