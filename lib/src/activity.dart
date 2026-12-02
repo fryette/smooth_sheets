@@ -212,7 +212,7 @@ class AnimatedSheetActivity extends SheetActivity
 
   @override
   TickerFuture onAnimationStart() {
-    return controller.animateTo(1.0, duration: duration, curve: curve);
+    return controller.animateTo(1.0, duration: duration);
   }
 
   @override

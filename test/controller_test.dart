@@ -95,4 +95,53 @@ void main() {
       expect(controller.metrics?.offset, 120);
     });
   });
+
+  group('SheetController.animateTo', () {
+    late SheetController controller;
+
+    setUp(() => controller = SheetController());
+
+    tearDown(() => controller.dispose());
+
+    testWidgets('applies the curve exactly once', (tester) async {
+      await tester.pumpWidget(
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: 600,
+            child: SheetViewport(
+              child: Sheet(
+                controller: controller,
+                initialOffset: SheetOffset(1),
+                snapGrid: SheetSnapGrid(
+                  snaps: [
+                    SheetOffset.proportionalToViewport(0.2),
+                    SheetOffset(1),
+                  ],
+                ),
+                child: SizedBox.fromSize(size: Size.fromHeight(300)),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      unawaited(
+        controller.animateTo(
+          SheetOffset.proportionalToViewport(0.2),
+          duration: Duration(milliseconds: 1000),
+          curve: Curves.easeIn,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(Duration(milliseconds: 500));
+
+      final progress = Curves.easeIn.transform(0.5);
+      expect(
+        controller.metrics?.offset,
+        closeTo(300 + (120 - 300) * progress, 0.01),
+      );
+      await tester.pumpAndSettle();
+    });
+  });
 }
