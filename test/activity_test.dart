@@ -61,7 +61,6 @@ void main() {
         controller.animateTo(
           1,
           duration: const Duration(milliseconds: 300),
-          curve: Curves.linear,
         ),
       );
 
