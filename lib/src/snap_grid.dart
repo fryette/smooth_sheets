@@ -256,7 +256,7 @@ class MultiSnapGrid implements SheetSnapGrid {
     late SheetOffset nearest;
     var nearestDistance = double.infinity;
     for (var index = 0; index < sortedSnaps.length; index++) {
-      final snap = snaps[index];
+      final snap = sortedSnaps[index];
       final distance = (snap.resolve(layout) - offset).abs();
       if (distance < nearestDistance) {
         nearestIndex = index;

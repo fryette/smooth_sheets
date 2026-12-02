@@ -732,5 +732,37 @@ void main() {
       ).getBoundaries(testLayout.copyWith(contentSize: Size(800, 400)));
       expect(result, (SheetOffset.absolute(0), SheetOffset.absolute(750)));
     });
+
+    test('getSnapOffset: the order of "snaps" list does not matter', () {
+      const unsorted = MultiSnapGrid(
+        snaps: [
+          SheetOffset.absolute(500),
+          SheetOffset.absolute(0),
+          SheetOffset.absolute(750),
+          SheetOffset.absolute(250),
+        ],
+      );
+
+      expect(
+        unsorted.getSnapOffset(testLayout, 300, 0),
+        SheetOffset.absolute(250),
+      );
+      expect(
+        unsorted.getSnapOffset(testLayout, 300, 100),
+        SheetOffset.absolute(500),
+      );
+      expect(
+        unsorted.getSnapOffset(testLayout, 300, -100),
+        SheetOffset.absolute(0),
+      );
+      expect(
+        unsorted.getSnapOffset(testLayout, 600, 100),
+        SheetOffset.absolute(750),
+      );
+      expect(
+        unsorted.getSnapOffset(testLayout, 600, -100),
+        SheetOffset.absolute(250),
+      );
+    });
   });
 }
