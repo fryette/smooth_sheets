@@ -661,8 +661,9 @@ class BallisticScrollDrivenSheetActivity
     final cmp = FloatComp.distance(owner.context.devicePixelRatio);
     final delta = controller.value - _oldOffset;
     _oldOffset = controller.value;
+    final oldSheetOffset = owner.offset;
     final overflow = _applyScrollOffset(delta);
-    if (owner.offset != _oldOffset) {
+    if (owner.offset != oldSheetOffset) {
       owner.didUpdateMetrics();
     }
     if (cmp.isNotApprox(overflow, 0)) {
