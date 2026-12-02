@@ -144,4 +144,51 @@ void main() {
       await tester.pumpAndSettle();
     });
   });
+
+  group('SheetController.value and viewportSize', () {
+    late SheetController controller;
+
+    setUp(() => controller = SheetController());
+
+    tearDown(() => controller.dispose());
+
+    test('are null when no sheet is attached', () {
+      expect(controller.value, isNull);
+      expect(controller.viewportSize, isNull);
+    });
+
+    testWidgets('are null before the first layout and set after it', (
+      tester,
+    ) async {
+      final valuesBeforeLayout = <double?>[];
+      final viewportSizesBeforeLayout = <Size?>[];
+
+      await tester.pumpWidget(
+        Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: 600,
+            child: SheetViewport(
+              child: Sheet(
+                controller: controller,
+                initialOffset: SheetOffset(1),
+                child: Builder(
+                  builder: (context) {
+                    valuesBeforeLayout.add(controller.value);
+                    viewportSizesBeforeLayout.add(controller.viewportSize);
+                    return SizedBox.fromSize(size: Size.fromHeight(300));
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(valuesBeforeLayout.first, isNull);
+      expect(viewportSizesBeforeLayout.first, isNull);
+      expect(controller.value, 300);
+      expect(controller.viewportSize?.height, 600);
+    });
+  });
 }
